@@ -7,6 +7,15 @@ export class BniError extends Error {
   }
 }
 
+export interface BniReportIntegrityIssue {
+  readonly code: string;
+  readonly path: string;
+  readonly message: string;
+  readonly field?: string;
+  readonly expected?: string | number | readonly string[];
+  readonly actual?: string | number | readonly string[];
+}
+
 export class BniSchemaValidationError extends BniError {
   readonly endpoint: string;
 
@@ -19,6 +28,19 @@ export class BniSchemaValidationError extends BniError {
     const details = issues.map(({ path, message }) => `${path} (${message})`).join(', ');
     super(`Unexpected BNI Connect response at ${path} (received ${receivedType}). ${details}`);
     this.endpoint = path;
+  }
+}
+
+export class BniReportIntegrityError extends BniSchemaValidationError {
+  constructor(
+    endpoint: string,
+    public readonly integrityIssues: ReadonlyArray<BniReportIntegrityIssue>,
+  ) {
+    super(
+      endpoint,
+      integrityIssues.map(({ path, message, code }) => ({ path, message, code })),
+      "html",
+    );
   }
 }
 

@@ -2,7 +2,8 @@ import { load } from 'cheerio/slim';
 import type { CheerioAPI } from 'cheerio/slim';
 import type { AnyNode } from 'domhandler';
 import { z } from 'zod';
-import { BniSchemaValidationError } from '../core/errors.js';
+import { BniReportIntegrityError, BniSchemaValidationError } from '../core/errors.js';
+import type { BniReportIntegrityIssue } from '../core/errors.js';
 import type { LegacyTransport } from '../core/legacy-transport.js';
 import { endpoint as resolveEndpoint } from '../core/request.js';
 import type { RequestParams } from '../core/request.js';
@@ -73,6 +74,10 @@ export const SummaryPalmsRowSchema = z.strictObject({
   p: strictReportInt, a: strictReportInt, l: strictReportInt, m: strictReportInt, s: strictReportInt,
   ...palmsMetrics,
   ...sortFields,
+});
+export const SummaryPalmsTotalsSchema = z.strictObject({
+  p: strictReportInt, a: strictReportInt, l: strictReportInt, m: strictReportInt, s: strictReportInt,
+  ...palmsMetrics,
 });
 const attendanceCode = z.enum(['', 'P', 'A', 'L', 'M', 'S']);
 
@@ -166,6 +171,11 @@ export const PersonalReferralTrackingSheetRowSchema = z.strictObject({
 export type ChapterRosterRow = z.infer<typeof ChapterRosterRowSchema>;
 export type RosterLeadershipRow = z.infer<typeof RosterLeadershipRowSchema>;
 export type SummaryPalmsRow = z.infer<typeof SummaryPalmsRowSchema>;
+export type SummaryPalmsTotals = z.infer<typeof SummaryPalmsTotalsSchema>;
+export interface SummaryPalmsDateRange {
+  startDate: string;
+  endDate: string;
+}
 export type PersonalPalmsRow = z.infer<typeof PersonalPalmsRowSchema>;
 export type PersonalPalmsSponsoredRow = z.infer<typeof PersonalPalmsSponsoredRowSchema>;
 export type PersonalPalmsTrainingRow = z.infer<typeof PersonalPalmsTrainingRowSchema>;
@@ -189,7 +199,19 @@ export interface DatedChapterReportParams extends ChapterReportParams {
 }
 export interface ChapterRegionReportParams extends ChapterReportParams { regionId: ReportId }
 export interface ActionMenuParams extends ChapterRegionReportParams { countryId: ReportId }
-export interface SummaryPalmsParams extends DatedChapterReportParams { showDroppedMembers?: boolean }
+export interface SummaryPalmsParams extends DatedChapterReportParams {
+  showDroppedMembers?: boolean;
+  /** When set, fail closed if the rendered report chapter label is missing or does not match. */
+  expectedChapterName?: string;
+  /** When set, fail closed if any active roster member name is missing from the report. */
+  expectedMembers?: readonly string[];
+  /** When set, fail closed if row count does not equal expectedRowCount. */
+  expectedRowCount?: number;
+  /** Verify rendered Totals row sum when present (default: true). */
+  validateTotals?: boolean;
+  /** Reject duplicate member names or IDs (default: true). */
+  rejectDuplicates?: boolean;
+}
 /**
  * `chapterId` and `membershipId` are the URL-decoded encrypted tokens from
  * `/web/secure/reportsChapterPersonalVPForm` (`#encryptChapterIdParam` and `#membershipIdMemberPersonalVP`).
@@ -312,11 +334,20 @@ export type PersonalCeuReport = PersonalTypedReport<PersonalCeuRow>;
 export type PersonalReferralTrackingSheetReport = PersonalTypedReport<PersonalReferralTrackingSheetRow>;
 
 export interface ChapterRosterReport extends ReportExports {
+  headers: string[];
+  chapterName: string | null;
   officers: string[];
   regionalLeadership: string[];
   members: ChapterRosterRow[];
 }
-export interface SummaryPalmsReport extends ReportExports { rows: SummaryPalmsRow[] }
+export interface ParsedSummaryPalmsReport {
+  headers: string[];
+  chapterName: string | null;
+  dateRange: SummaryPalmsDateRange | null;
+  rows: SummaryPalmsRow[];
+  totals: SummaryPalmsTotals | null;
+}
+export interface SummaryPalmsReport extends ReportExports, ParsedSummaryPalmsReport {}
 export interface PersonalPalmsReport extends ReportExports {
   rows: PersonalPalmsRow[];
   sponsoredMembers: PersonalPalmsSponsoredRow[];
@@ -342,6 +373,8 @@ const summaryHeaders = {
   memberName: 'Member Name', p: 'P', a: 'A', l: 'L', m: 'M', s: 'S',
   ...palmsMetricHeaders, sortFirst: 'Sort First', sortLast: 'Sort Last',
 };
+export const CHAPTER_ROSTER_HEADERS: readonly string[] = Object.values(rosterHeaders);
+export const SUMMARY_PALMS_HEADERS: readonly string[] = Object.values(summaryHeaders);
 const personalHeaders = { meetingDate: 'Meeting Date', a: 'A', ...palmsMetricHeaders };
 const sponsoredHeaders = {
   sponsoredName: 'Name of Sponsored Member', sponsoredRegion: 'Region of Sponsored Member',
@@ -727,6 +760,451 @@ function menuForm({ countryId, regionId, chapterId }: ActionMenuParams) {
   return { countryId, regionId, chapterId: String(chapterId) === '0' ? '' : chapterId };
 }
 
+
+const TOTAL_ROW_LABEL = /^(?:total|totals|grand\s+total|chapter\s+total)s?:?$/iu;
+const DATE_PATTERN = /(?:\d{1,2}\/\d{1,2}\/\d{4}|\d{4}-\d{2}-\d{2})/u;
+const DATE_RANGE_INLINE = new RegExp(
+  `(?:from\\s+)?(${DATE_PATTERN.source})\\s*(?:to|-|–|—|through)\\s*(${DATE_PATTERN.source})`,
+  'iu',
+);
+
+function formatCanonicalMemberName(raw: string): string {
+  const trimmed = normalizeText(raw);
+  const comma = /^([^,]+),\s*(.+)$/u.exec(trimmed);
+  if (!comma) return trimmed;
+  return `${comma[2]!.trim()} ${comma[1]!.trim()}`.trim();
+}
+
+function normalizeMemberNameKey(raw: string): string {
+  return formatCanonicalMemberName(raw).normalize('NFKC').replace(/\s+/gu, ' ').trim().toLowerCase();
+}
+
+function normalizeChapterLabel(raw: string): string {
+  return normalizeText(raw).normalize('NFKC').toLowerCase().replace(/^bni[\s-]+/iu, '').trim();
+}
+
+function extractReportMetadata($: CheerioAPI, excludeSelectors: readonly string[]): {
+  chapterName: string | null;
+  dateRange: SummaryPalmsDateRange | null;
+} {
+  let chapterName: string | null = null;
+  let startDate: string | null = null;
+  let endDate: string | null = null;
+  const excluded = new Set(excludeSelectors.flatMap((sel) => $(sel).toArray()));
+
+  const isExcluded = (node: AnyNode): boolean => {
+    const ancestorTable = $(node).closest('table').get(0);
+    return ancestorTable !== undefined && excluded.has(ancestorTable);
+  };
+
+  const inspectText = (text: string) => {
+    if (!chapterName) {
+      const m = /^chapter(?:\s+name)?\s*:\s*(.+)$/iu.exec(text);
+      if (m?.[1]?.trim()) chapterName = m[1].trim();
+    }
+    if (!startDate || !endDate) {
+      const range = DATE_RANGE_INLINE.exec(text);
+      if (range?.[1] && range[2]) {
+        startDate = range[1];
+        endDate = range[2];
+      }
+    }
+    if (!startDate) {
+      const s = /^start\s+date\s*:\s*(\d{1,2}\/\d{1,2}\/\d{4}|\d{4}-\d{2}-\d{2})$/iu.exec(text);
+      if (s?.[1]) startDate = s[1];
+    }
+    if (!endDate) {
+      const e = /^end\s+date\s*:\s*(\d{1,2}\/\d{1,2}\/\d{4}|\d{4}-\d{2}-\d{2})$/iu.exec(text);
+      if (e?.[1]) endDate = e[1];
+    }
+  };
+
+  $('tr').toArray().forEach((row) => {
+    if (isExcluded(row)) return;
+    const cells = $(row).children('td, th').toArray();
+    const values = cells.map((cell) => normalizeText($(cell).text()));
+    for (let i = 0; i < values.length; i++) {
+      const value = values[i] ?? '';
+      if (!value) continue;
+      inspectText(value);
+      const next = values[i + 1] ?? '';
+      if (!chapterName && /^chapter(?:\s+name)?:?$/iu.test(value) && next) {
+        chapterName = next;
+      }
+      if ((!startDate || !endDate) && /^(?:date\s+range|period|dates):?$/iu.test(value) && next) {
+        inspectText(next);
+      }
+      if (!startDate && /^start\s+date:?$/iu.test(value) && DATE_PATTERN.test(next)) {
+        startDate = DATE_PATTERN.exec(next)?.[0] ?? null;
+      }
+      if (!endDate && /^end\s+date:?$/iu.test(value) && DATE_PATTERN.test(next)) {
+        endDate = DATE_PATTERN.exec(next)?.[0] ?? null;
+      }
+    }
+  });
+
+  if (!chapterName || !startDate || !endDate) {
+    $('h1, h2, h3, h4, p, div, span').toArray().forEach((el) => {
+      if (isExcluded(el) || $(el).children().length > 0) return;
+      const value = normalizeText($(el).text());
+      if (value) inspectText(value);
+    });
+  }
+
+  return {
+    chapterName,
+    dateRange: startDate && endDate ? { startDate, endDate } : null,
+  };
+}
+
+const summaryTotalsColumns = {
+  p: summaryHeaders.p,
+  a: summaryHeaders.a,
+  l: summaryHeaders.l,
+  m: summaryHeaders.m,
+  s: summaryHeaders.s,
+  ...palmsMetricHeaders,
+};
+
+function readSummaryPalmsFromCheerio(
+  $: CheerioAPI,
+  endpoint: string,
+  strict: boolean,
+): ParsedSummaryPalmsReport {
+  const selector = '#report_main1';
+  const headers = assertTableHeaders($, selector, SUMMARY_PALMS_HEADERS, endpoint, strict);
+  const metadata = extractReportMetadata($, [selector]);
+  const table = $(selector).first().get(0);
+  if (!table) {
+    return { headers, chapterName: metadata.chapterName, dateRange: metadata.dateRange, rows: [], totals: null };
+  }
+
+  const rows = tableRows($, table);
+  const headerRows = rows.map(row => $(row).children('th')).filter(cells => cells.length);
+  const memberHeader = headerRows[0]?.first();
+  const sortHeaders = headerRows[1]?.slice(0, 2);
+  const groupedName = memberHeader?.attr('colspan') === '2' &&
+    normalizeText(memberHeader.text()) === summaryHeaders.memberName &&
+    normalizeText(sortHeaders?.eq(0).text() ?? '') === summaryHeaders.sortFirst &&
+    normalizeText(sortHeaders?.eq(1).text() ?? '') === summaryHeaders.sortLast;
+  const headingOnly = new Set<string>();
+  if (groupedName) {
+    headingOnly.add(summaryHeaders.sortFirst);
+    headingOnly.add(summaryHeaders.sortLast);
+  }
+  const activeHeaders = headers.filter(header => !headingOnly.has(header));
+  const columns = Object.fromEntries(Object.entries(summaryHeaders).filter(([, header]) => !headingOnly.has(header)));
+  const missingColumn = Object.values(columns).some(label => activeHeaders.indexOf(label) === -1);
+  if (missingColumn) {
+    return { headers, chapterName: metadata.chapterName, dateRange: metadata.dateRange, rows: [], totals: null };
+  }
+
+  const defaults = Object.fromEntries(
+    Object.entries(summaryHeaders).filter(([, header]) => headingOnly.has(header)).map(([field]) => [field, '']),
+  );
+  const allData = dataRows($, table, groupedName ? 2 : 1);
+  const memberNameIdx = activeHeaders.indexOf(summaryHeaders.memberName);
+  const memberData: DataRow[] = [];
+  let totalsData: DataRow | null = null;
+
+  for (const row of allData) {
+    const label = row.cells[memberNameIdx] ?? '';
+    if (TOTAL_ROW_LABEL.test(label)) {
+      totalsData = row;
+    } else {
+      memberData.push(row);
+    }
+  }
+
+  const parsedRows = projectRows(memberData, activeHeaders, columns, SummaryPalmsRowSchema, endpoint, selector, defaults);
+  let totals: SummaryPalmsTotals | null = null;
+  if (totalsData) {
+    const totalColumnEntries = Object.entries(summaryTotalsColumns).map(
+      ([field, label]) => [field, activeHeaders.indexOf(label)] as const,
+    );
+    const totalObj = Object.fromEntries(
+      totalColumnEntries.map(([field, col]) => [field, totalsData!.cells[col] ?? '']),
+    );
+    totals = validateWithSchema(SummaryPalmsTotalsSchema, totalObj, endpoint);
+  }
+
+  return {
+    headers,
+    chapterName: metadata.chapterName,
+    dateRange: metadata.dateRange,
+    rows: parsedRows,
+    totals,
+  };
+}
+
+/** Parse Summary PALMS BIRT HTML directly without an HTTP session. */
+export function parseSummaryPalmsHtml(
+  html: string,
+  options: { strict?: boolean; endpoint?: string } = {},
+): ParsedSummaryPalmsReport {
+  const $ = load(html);
+  return readSummaryPalmsFromCheerio(
+    $,
+    options.endpoint ?? secure + 'reportsChapterPALMS',
+    options.strict ?? true,
+  );
+}
+
+export type SummaryPalmsIntegrityIssueCode =
+  | 'COLUMN_MISMATCH'
+  | 'MISSING_CHAPTER_LABEL'
+  | 'CHAPTER_MISMATCH'
+  | 'DUPLICATE_MEMBER_ID'
+  | 'DUPLICATE_MEMBER_NAME'
+  | 'TOTALS_MISMATCH'
+  | 'ROW_COUNT_MISMATCH'
+  | 'MISSING_ROSTER_MEMBER';
+
+export interface SummaryPalmsValidationRow {
+  readonly memberName: string;
+  readonly memberId?: string | number | null;
+  readonly p?: number;
+  readonly a?: number;
+  readonly l?: number;
+  readonly m?: number;
+  readonly s?: number;
+  readonly rgi: number;
+  readonly rgo: number;
+  readonly rri: number;
+  readonly rro: number;
+  readonly v: number;
+  readonly oneToOne: number;
+  readonly tyfcb: number;
+  readonly ceu: number;
+}
+
+export interface SummaryPalmsValidationInput {
+  readonly headers?: readonly string[];
+  readonly chapterName?: string | null;
+  readonly rows: readonly SummaryPalmsValidationRow[];
+  readonly totals?: Partial<SummaryPalmsTotals> | null;
+}
+
+export interface SummaryPalmsValidationOptions {
+  readonly expectedChapterName?: string;
+  readonly expectedMembers?: readonly string[];
+  readonly expectedMemberIds?: readonly (string | number)[];
+  readonly expectedRowCount?: number;
+  readonly strictHeaders?: boolean;
+  readonly rejectDuplicates?: boolean;
+  readonly validateTotals?: boolean;
+  readonly floatTolerance?: number;
+}
+
+export interface SummaryPalmsValidationResult {
+  readonly valid: boolean;
+  readonly issues: readonly BniReportIntegrityIssue[];
+  readonly computedTotals: SummaryPalmsTotals;
+}
+
+const PALMS_TOTAL_METRIC_KEYS = [
+  'p', 'a', 'l', 'm', 's', 'rgi', 'rgo', 'rri', 'rro', 'v', 'oneToOne', 'tyfcb', 'ceu',
+] as const;
+
+function round4(value: number): number {
+  return Math.round(value * 10_000) / 10_000;
+}
+
+/**
+ * Pure, standalone Summary PALMS integrity gate covering strict column order,
+ * chapter label matching, duplicate member/ID rejection, totals reconciliation
+ * (preserving fractional CEUs), row count, and missing active roster checks.
+ */
+export function validateSummaryPalms(
+  report: SummaryPalmsValidationInput,
+  options: SummaryPalmsValidationOptions = {},
+): SummaryPalmsValidationResult {
+  const issues: BniReportIntegrityIssue[] = [];
+  const strictHeaders = options.strictHeaders ?? true;
+  const rejectDuplicates = options.rejectDuplicates ?? true;
+  const validateTotals = options.validateTotals ?? true;
+  const floatTolerance = options.floatTolerance ?? 0.01;
+
+  // 1. Strict column names and order
+  if (strictHeaders && report.headers !== undefined) {
+    const mismatch =
+      report.headers.length !== SUMMARY_PALMS_HEADERS.length ||
+      SUMMARY_PALMS_HEADERS.some((header, index) => report.headers![index] !== header);
+    if (mismatch) {
+      issues.push({
+        code: 'COLUMN_MISMATCH',
+        path: 'table.headers',
+        message: `PALMS headers do not match canonical BNI wire order.`,
+        expected: [...SUMMARY_PALMS_HEADERS],
+        actual: report.headers.map(safeHeader),
+      });
+    }
+  }
+
+  // 2. Chapter label match (exact after optional leading "BNI " normalization)
+  if (options.expectedChapterName?.trim()) {
+    const expectedNorm = normalizeChapterLabel(options.expectedChapterName);
+    const actualRaw = report.chapterName?.trim() ?? '';
+    if (!actualRaw) {
+      issues.push({
+        code: 'MISSING_CHAPTER_LABEL',
+        path: 'report.chapterName',
+        message: `PALMS report is missing a chapter label; expected "${options.expectedChapterName.trim()}".`,
+        expected: options.expectedChapterName.trim(),
+        actual: '',
+      });
+    } else if (normalizeChapterLabel(actualRaw) !== expectedNorm) {
+      issues.push({
+        code: 'CHAPTER_MISMATCH',
+        path: 'report.chapterName',
+        message: `PALMS report chapter "${actualRaw}" does not match expected chapter "${options.expectedChapterName.trim()}".`,
+        expected: options.expectedChapterName.trim(),
+        actual: actualRaw,
+      });
+    }
+  }
+
+  // 3. Duplicate member ID / normalized member name + totals sum
+  const seenNames = new Map<string, number>();
+  const seenIds = new Map<string, number>();
+  const totalsAcc = {
+    p: 0, a: 0, l: 0, m: 0, s: 0, rgi: 0, rgo: 0, rri: 0, rro: 0, v: 0, oneToOne: 0, tyfcb: 0, ceu: 0,
+  };
+
+  report.rows.forEach((row, index) => {
+    totalsAcc.p += row.p ?? 0;
+    totalsAcc.a += row.a ?? 0;
+    totalsAcc.l += row.l ?? 0;
+    totalsAcc.m += row.m ?? 0;
+    totalsAcc.s += row.s ?? 0;
+    totalsAcc.rgi += row.rgi;
+    totalsAcc.rgo += row.rgo;
+    totalsAcc.rri += row.rri;
+    totalsAcc.rro += row.rro;
+    totalsAcc.v += row.v;
+    totalsAcc.oneToOne += row.oneToOne;
+    totalsAcc.tyfcb += row.tyfcb;
+    totalsAcc.ceu += row.ceu;
+
+    const nameKey = normalizeMemberNameKey(row.memberName);
+    if (nameKey) {
+      const firstIndex = seenNames.get(nameKey);
+      if (rejectDuplicates && firstIndex !== undefined) {
+        issues.push({
+          code: 'DUPLICATE_MEMBER_NAME',
+          path: `table.rows.${index}.memberName`,
+          field: 'memberName',
+          message: `Duplicate PALMS member row at index ${index} (first seen at row ${firstIndex}).`,
+        });
+      } else {
+        seenNames.set(nameKey, index);
+      }
+    }
+
+    if (row.memberId !== undefined && row.memberId !== null && String(row.memberId).trim() !== '') {
+      const idKey = String(row.memberId).trim();
+      const firstIdIndex = seenIds.get(idKey);
+      if (rejectDuplicates && firstIdIndex !== undefined) {
+        issues.push({
+          code: 'DUPLICATE_MEMBER_ID',
+          path: `table.rows.${index}.memberId`,
+          field: 'memberId',
+          message: `Duplicate PALMS member ID "${idKey}" at row ${index} (first seen at row ${firstIdIndex}).`,
+        });
+      } else {
+        seenIds.set(idKey, index);
+      }
+    }
+  });
+
+  const computedTotals: SummaryPalmsTotals = {
+    p: totalsAcc.p,
+    a: totalsAcc.a,
+    l: totalsAcc.l,
+    m: totalsAcc.m,
+    s: totalsAcc.s,
+    rgi: totalsAcc.rgi,
+    rgo: totalsAcc.rgo,
+    rri: totalsAcc.rri,
+    rro: totalsAcc.rro,
+    v: totalsAcc.v,
+    oneToOne: totalsAcc.oneToOne,
+    tyfcb: round4(totalsAcc.tyfcb),
+    ceu: round4(totalsAcc.ceu),
+  };
+
+  // 4a. Totals row reconciliation
+  if (validateTotals && report.totals) {
+    for (const key of PALMS_TOTAL_METRIC_KEYS) {
+      const reported = report.totals[key];
+      if (typeof reported !== 'number' || !Number.isFinite(reported)) continue;
+      const computed = computedTotals[key];
+      const tolerance = key === 'tyfcb' || key === 'ceu' ? floatTolerance : 0;
+      if (Math.abs(computed - reported) > tolerance) {
+        issues.push({
+          code: 'TOTALS_MISMATCH',
+          path: `table.totals.${key}`,
+          field: key,
+          message: `PALMS totals mismatch for ${key}: rendered ${reported}, row sum ${computed}.`,
+          expected: reported,
+          actual: computed,
+        });
+      }
+    }
+  }
+
+  // 4b. Row count check
+  if (options.expectedRowCount !== undefined && report.rows.length !== options.expectedRowCount) {
+    issues.push({
+      code: 'ROW_COUNT_MISMATCH',
+      path: 'table.rows',
+      message: `Expected ${options.expectedRowCount} PALMS member rows but got ${report.rows.length}.`,
+      expected: options.expectedRowCount,
+      actual: report.rows.length,
+    });
+  }
+
+  // 4c. Missing active roster members
+  if (options.expectedMembers && options.expectedMembers.length > 0) {
+    const missingNames = options.expectedMembers.filter((name) => {
+      const key = normalizeMemberNameKey(name);
+      return key.length > 0 && !seenNames.has(key);
+    });
+    if (missingNames.length > 0) {
+      issues.push({
+        code: 'MISSING_ROSTER_MEMBER',
+        path: 'table.rows',
+        field: 'memberName',
+        message: `PALMS report is missing ${missingNames.length} expected active roster member(s).`,
+        expected: options.expectedMembers.length,
+        actual: report.rows.length,
+      });
+    }
+  }
+
+  if (options.expectedMemberIds && options.expectedMemberIds.length > 0) {
+    const missingIds = options.expectedMemberIds
+      .map((id) => String(id).trim())
+      .filter((id) => id.length > 0 && !seenIds.has(id));
+    if (missingIds.length > 0) {
+      issues.push({
+        code: 'MISSING_ROSTER_MEMBER',
+        path: 'table.rows',
+        field: 'memberId',
+        message: `PALMS report is missing ${missingIds.length} expected active member ID(s).`,
+        expected: options.expectedMemberIds.length,
+        actual: seenIds.size,
+      });
+    }
+  }
+
+  return {
+    valid: issues.length === 0,
+    issues,
+    computedTotals,
+  };
+}
+
 export class ReportsModule {
   constructor(
     private readonly legacy: LegacyTransport,
@@ -769,11 +1247,15 @@ export class ReportsModule {
   async getChapterRoster({ chapterId }: ChapterReportParams): Promise<ChapterRosterReport> {
     const endpoint = secure + 'reportsChapterRoster';
     const { $, exports } = await this.loadReport(endpoint, { IdOrg: chapterId });
+    const headers = assertTableHeaders($, '#__bookmark_1', CHAPTER_ROSTER_HEADERS, endpoint, this.strict);
+    const { chapterName } = extractReportMetadata($, ['#__bookmark_1']);
     const members = readMemberRows($, '#__bookmark_1', rosterHeaders, ChapterRosterRowSchema, endpoint, this.strict);
     const roleTable = $('table').toArray().find(table =>
       readHeaders($, table).some(header => Object.values(leadershipHeaders).includes(header)));
     const roles = roleTable ? this.readRosterLeadership($, roleTable, endpoint) : { officers: [], regionalLeadership: [] };
     return {
+      headers,
+      chapterName,
       ...roles,
       members,
       ...exports,
@@ -783,13 +1265,26 @@ export class ReportsModule {
   /** @wire LIVE */
   async getSummaryPalms({
     chapterId, startDate, endDate, showDroppedMembers = false,
+    expectedChapterName, expectedMembers, expectedRowCount,
+    validateTotals = true, rejectDuplicates = true,
   }: SummaryPalmsParams): Promise<SummaryPalmsReport> {
     const endpoint = secure + 'reportsChapterPALMS';
     const { $, exports } = await this.loadReport(endpoint, {
       IdOrg: chapterId, startDate, endDate, ShowDetails: showDroppedMembers, __exports_details: 1,
     });
-    const rows = readMemberRows($, '#report_main1', summaryHeaders, SummaryPalmsRowSchema, endpoint, this.strict);
-    return { rows, ...exports };
+    const parsed = readSummaryPalmsFromCheerio($, endpoint, this.strict);
+    const integrity = validateSummaryPalms(parsed, {
+      expectedChapterName,
+      expectedMembers,
+      expectedRowCount,
+      strictHeaders: this.strict,
+      validateTotals,
+      rejectDuplicates,
+    });
+    if (!integrity.valid) {
+      throw new BniReportIntegrityError(endpoint, integrity.issues);
+    }
+    return { ...parsed, ...exports };
   }
 
   /** @wire LIVE */

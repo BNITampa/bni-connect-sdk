@@ -13,11 +13,12 @@ export {
   BniError,
   BniHttpError,
   BniLegacySessionExpiredError,
+  BniReportIntegrityError,
   BniSchemaValidationError,
   BniWriteNotAllowedError,
   readApiErrors,
 } from './core/errors.js';
-export type { BniApiError, BniAuthErrorCode } from './core/errors.js';
+export type { BniApiError, BniAuthErrorCode, BniReportIntegrityIssue } from './core/errors.js';
 export { LegacyTransport } from './core/legacy-transport.js';
 export type { LegacyRequestOptions } from './core/legacy-transport.js';
 export { OperationQueue } from './core/operation-queue.js';
