@@ -1,5 +1,12 @@
 # Writes and errors
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../.github/assets/pipeline-dark.svg">
+    <img alt="BNI Connect web endpoints validated through Zod schemas into typed TypeScript records" src="../.github/assets/pipeline-light.svg" width="720">
+  </picture>
+</p>
+
 ## Turning on writes
 
 The client is read-only. A request that would change data raises `BniWriteNotAllowedError` before anything is sent. To allow changes, create the client with `allowWrites: true`:

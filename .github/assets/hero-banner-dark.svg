@@ -1,0 +1,202 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1226" height="290" viewBox="26 47 1226 290">
+  <defs>
+    <filter id="blue-glow" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="4.2" result="blur"/>
+      <feFlood flood-color="#58A6FF" flood-opacity=".28" result="tint"/>
+      <feComposite in="tint" in2="blur" operator="in" result="glow"/>
+      <feMerge>
+        <feMergeNode in="glow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="blue-lead-glow" filterUnits="userSpaceOnUse" x="1049" y="142" width="469" height="272" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur"/>
+      <feFlood flood-color="#58A6FF" flood-opacity=".32" result="tint"/>
+      <feComposite in="tint" in2="blur" operator="in" result="glow"/>
+      <feMerge>
+        <feMergeNode in="glow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <g id="person-mark" transform="translate(0 .965)">
+      <circle cx="0" cy="-6.85" r="4.58"/>
+      <path d="M-8 9.5V6.35C-8 2.3-5.55 0-1.45 0H1.45C5.55 0 8 2.3 8 6.35V9.5Z"/>
+    </g>
+    <path id="upper-inlet-curve" d="M666.2 198.1C688.2 198.1 708.8 196.9 725.6 199.6C746.7 203.2 770.4 213.7 797.1 225.2L837.4 242.1C850 247.2 858.7 248.7 871.6 248.7H914"/>
+    <rect id="entry-panel" width="485.5" height="59.2" rx="10.2" fill="#30363D" stroke="#8B949E" stroke-opacity=".36" stroke-width="1.8"/>
+    <rect id="entry-swatch" width="32.8" height="32.2" rx="7"/>
+    <g id="entry-bars" fill="#8B949E">
+      <rect width="218.9" height="18.2" rx="9.1" opacity=".57"/>
+      <rect x="258.5" y="3" width="89.2" height="15.2" rx="7.6" opacity=".28"/>
+    </g>
+  </defs>
+
+  <g id="composition" transform="scale(.625)">
+    <g id="network-links" fill="none" stroke="#30363D" stroke-linecap="round" stroke-linejoin="round">
+      <path id="far-left-to-upper-gray" d="M124.24 215.05L125.8 213.8C143.6 199.6 160.5 185.2 177.7 173.2" stroke-width="2.35" opacity=".64"/>
+      <path id="far-left-to-middle-blue" d="M127.4 240.04L129.2 240.9C157.6 254.5 199.1 274 227 286.9" stroke-width="2.25" opacity=".97"/>
+      <path id="far-left-to-lower-black" d="M108.63 254.12L108.9 256.1C112.4 282.1 118.2 322.4 121.8 346.8" stroke-width="2.3" opacity=".91"/>
+      <path id="upper-gray-to-upper-black" d="M215.5 163.9C248.9 169.7 279.4 174.8 312.3 180" stroke-width="2.28" opacity=".92"/>
+      <path id="upper-gray-to-middle-blue" d="M203.4 180.5C214.8 207.3 228.7 245.3 239.9 274.9" stroke-width="2.15" opacity=".58"/>
+      <path id="upper-black-to-top-blue" d="M357.6 175.1C387.4 164.7 424.4 152.9 455.2 143.8" stroke-width="2.36" opacity=".88"/>
+      <path id="upper-black-to-middle-blue" d="M320.3 201C300.2 226 280.7 251.8 262.6 278.8" stroke-width="2.4" opacity=".70"/>
+      <path id="upper-black-to-inner-gray" d="M356.7 191.8C386.6 204.2 416.4 219 443.3 233.3" stroke-width="2.35" opacity=".60"/>
+      <path id="upper-black-to-inner-black" d="M344.9 203.8C362.1 241.8 391.6 302 409 339.1" stroke-width="2.4" opacity=".73"/>
+      <path id="top-blue-to-outlet-black" d="M503.6 143.5C541.1 153.7 588.5 176.8 621.4 191.4" stroke-width="2.28" opacity=".93"/>
+      <path id="top-blue-to-inner-blue" d="M490.1 161.3C509 200 540.3 263 559.6 305.7" stroke-width="2.32" opacity=".64"/>
+      <path id="inner-gray-to-outlet-black" d="M488.89 239.14L491.8 238.4C534.9 227.4 579.5 216.2 620.2 205.7" stroke-width="2.55" opacity=".68"/>
+      <path id="middle-blue-to-inner-gray" d="M271.2 292.8C323.2 280.3 390.8 261.9 438.8 252.3L442.43 251.57" stroke-width="2.45" opacity=".69"/>
+      <path id="inner-gray-to-inner-black" d="M457.07 266.96L455.8 270C446.6 292 436.5 318 428.2 338.8" stroke-width="2.35" opacity=".61"/>
+      <path id="outlet-black-to-inner-blue" d="M631 220.5C617.3 243.5 596.5 281.5 582.2 306.3" stroke-width="2.43" opacity=".80"/>
+      <path id="outlet-black-to-outlet-gray" d="M654.9 220.5C668.8 243.4 688.7 277.4 699.9 297.4" stroke-width="2.32" opacity=".66"/>
+      <path id="lower-black-to-middle-blue" d="M145 357.9C170.7 342.3 202 324.1 227.7 309.3" stroke-width="2.45" opacity=".73"/>
+      <path id="middle-blue-to-bottom-gray" d="M246.5 321.1C244.2 348 241.7 382.8 240.9 407.9" stroke-width="2.15" opacity=".58"/>
+      <path id="middle-blue-to-lower-gray" d="M261 317.1C272 333.7 283.4 348.5 290.3 357" stroke-width="2.25" opacity=".64"/>
+      <path id="lower-black-to-lower-gray" d="M148.2 370.9C192.2 372.1 240 374 280.9 375.7" stroke-width="2.38" opacity=".68"/>
+      <path id="lower-black-to-bottom-gray" d="M145.6 381.4C169.4 394.9 195.2 408.1 219.8 422.1" stroke-width="2.35" opacity=".93"/>
+      <path id="bottom-gray-to-lower-gray" d="M257 415.3C267.1 407.1 277.2 398.8 286 391.7" stroke-width="2.25" opacity=".60"/>
+      <path id="lower-gray-to-bottom-blue" d="M316.8 397.8C327.8 415.9 340.8 437.2 351 454.1" stroke-width="2.33" opacity=".72"/>
+      <path id="lower-gray-to-inner-black" d="M328.5 373.6C349.9 370.1 376.4 365.8 395.7 363.5" stroke-width="2.4" opacity=".97"/>
+      <path id="bottom-gray-to-bottom-blue" d="M261.3 439.9C285.2 449.1 318 461.1 340 468.1" stroke-width="2.35" opacity=".99"/>
+      <path id="bottom-blue-to-inner-black" d="M374.7 453.8C386.6 433 399 405.4 409.3 381.9" stroke-width="2.37" opacity=".82"/>
+      <path id="bottom-blue-to-inner-bottom-gray" d="M387.6 470.4C415.4 462.7 449.6 452.8 476.1 446.4" stroke-width="2.28" opacity=".82"/>
+      <path id="inner-black-to-inner-bottom-gray" d="M435.4 377.1C450.7 393.4 466.7 409.9 481.6 424.4" stroke-width="2.45" opacity=".67"/>
+      <path id="inner-black-to-inner-blue" d="M441.8 355.5C474.3 349.5 515.4 339.3 546.9 332.1" stroke-width="2.47" opacity=".95"/>
+      <path id="inner-bottom-gray-to-inner-blue" d="M510.6 421.7C526.5 398.4 542.6 370.6 557.5 347.1" stroke-width="2.32" opacity=".68"/>
+      <path id="inner-bottom-gray-to-outlet-lower-black" d="M520.5 439.4C545.2 438.2 572.6 436.9 596.7 435.1" stroke-width="2.36" opacity=".92"/>
+      <path id="inner-blue-to-outlet-lower-black" d="M580.4 348.5C590.9 371.2 601.5 393.9 610 413" stroke-width="2.4" opacity=".85"/>
+      <path id="inner-blue-to-outlet-gray" d="M594 325.5C626.2 323.2 658.3 320.2 689.1 318.9" stroke-width="2.32" opacity=".98"/>
+      <path id="outlet-lower-black-to-outlet-gray" d="M635.1 416.1C657.8 391 680.1 362.2 698.2 336.4" stroke-width="2.36" opacity=".73"/>
+    </g>
+
+    <g id="inlet-routing" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <use xlink:href="#upper-inlet-curve" stroke="#30363D" stroke-width="2.9" opacity=".90"/>
+      <use xlink:href="#upper-inlet-curve" stroke="#E6EDF3" stroke-width="1.6" opacity=".83"/>
+      <path id="descending-inlet" d="M665.4 207.7C689.6 217 711.6 230.2 738.8 241.4L805.2 270.1C823.4 278 839.3 282 858.4 282H914" stroke="#8B949E" stroke-width="2.65" opacity=".8"/>
+      <path id="straight-inlet" d="M735.1 317.3H914" stroke="#8B949E" stroke-width="2.43" opacity=".88"/>
+      <path id="ascending-inlet" d="M642.7 433.5C670.7 431.4 694.5 427.7 717.4 417.5C747.2 403.5 778.1 387.5 808.2 373.4C830.4 363 847.4 352 867.1 352H914" stroke="#8B949E" stroke-width="2.55" opacity=".82"/>
+    </g>
+
+    <g id="outlet-routing">
+      <g id="facet-stubs">
+        <path d="M1071.9 240.7H1118.2" fill="none" stroke="#8B949E" stroke-width="2.08" opacity=".6"/>
+        <path d="M1071.9 318H1118.2" fill="none" stroke="#8B949E" stroke-width="2.2" opacity=".58"/>
+      </g>
+      <g id="output-leads" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path id="upper-blue-lead" d="M1067.25 163.3H1479.4" stroke="#58A6FF" stroke-width="2.23" opacity=".95" filter="url(#blue-lead-glow)"/>
+        <path id="upper-dark-lead" d="M1118.2 240.7H1479.4" stroke="#E6EDF3" stroke-width="2.28" opacity=".65"/>
+        <path id="gray-lead" d="M1118.2 318H1479.4" stroke="#8B949E" stroke-width="2.3" opacity=".73"/>
+        <path id="lower-blue-lead" d="M1099.56 394.05H1479.4" stroke="#58A6FF" stroke-width="2.32" opacity=".98" filter="url(#blue-lead-glow)"/>
+        <path id="lower-dark-lead" d="M1043.39 470.575H1479.4" stroke="#E6EDF3" stroke-width="2.36" opacity=".86"/>
+      </g>
+      <g id="lead-terminals">
+        <circle cx="1067.25" cy="163.3" r="8.13" fill="#58A6FF" filter="url(#blue-glow)"/>
+        <circle cx="1118.2" cy="240.7" r="8.07" fill="#E6EDF3" opacity=".96"/>
+        <circle cx="1118.2" cy="318" r="8.12" fill="#8B949E" opacity=".72"/>
+        <circle cx="1099.56" cy="394.05" r="8.12" fill="#58A6FF" filter="url(#blue-glow)"/>
+        <circle cx="1043.39" cy="470.575" r="8.07" fill="#E6EDF3" opacity=".96"/>
+      </g>
+    </g>
+
+    <g id="central-facet">
+      <path id="light-face" d="M992.9 123.35 914.55 232C913.72 233.16 913.35 234.18 913.35 235.5V366.8C913.35 368 913.77 369.04 914.6 370.17L992.9 477.3Z" fill="#E6EDF3" fill-opacity=".94"/>
+      <path id="dark-face" d="M992.9 123.35 1071.27 232.05C1072.23 233.38 1072.65 234.6 1072.65 236.2V366.8C1072.65 368.3 1072.26 369.15 1071.33 370.45L992.9 477.3Z" fill="#8B949E" fill-opacity=".99"/>
+      <path id="facet-keylines" d="M991.87 125 914.61 232.55Q913.8 233.76 913.8 235.5V366.8Q913.8 368.1 914.95 369.88L991.95 475.86M992.9 124.65V475.95" fill="none" stroke="#E6EDF3" stroke-width="1" stroke-opacity=".67" stroke-linecap="round"/>
+    </g>
+
+    <g id="network-people" fill="#E6EDF3">
+      <g id="person-far-left-blue">
+        <circle cx="105.5" cy="230.35" r="25" fill="#3178C6" opacity=".99" filter="url(#blue-glow)"/>
+        <use xlink:href="#person-mark" transform="translate(105.5 230.35)"/>
+      </g>
+      <g id="person-upper-left-gray">
+        <circle cx="194.6" cy="160.35" r="25" fill="#8B949E" opacity=".72"/>
+        <use xlink:href="#person-mark" transform="translate(194.6 160.35)"/>
+      </g>
+      <g id="person-upper-left-black">
+        <circle cx="335.3" cy="182.5" r="25" fill="#E6EDF3" opacity=".97"/>
+        <use xlink:href="#person-mark" transform="translate(335.3 182.5)" fill="#30363D"/>
+      </g>
+      <g id="person-top-blue">
+        <circle cx="479.35" cy="138.9" r="25" fill="#3178C6" opacity=".99" filter="url(#blue-glow)"/>
+        <use xlink:href="#person-mark" transform="translate(479.35 138.9)"/>
+      </g>
+      <g id="person-inner-gray">
+        <circle cx="465.3" cy="244.6" r="25" fill="#8B949E" opacity=".69"/>
+        <use xlink:href="#person-mark" transform="translate(465.3 244.6)"/>
+      </g>
+      <g id="person-outlet-upper-black">
+        <circle cx="643" cy="200.1" r="25" fill="#E6EDF3" opacity=".97"/>
+        <use xlink:href="#person-mark" transform="translate(643 200.1)" fill="#30363D"/>
+      </g>
+      <g id="person-middle-left-blue">
+        <circle cx="248.25" cy="297.28" r="25" fill="#3178C6" opacity=".99" filter="url(#blue-glow)"/>
+        <use xlink:href="#person-mark" transform="translate(248.25 297.28)"/>
+      </g>
+      <g id="person-lower-left-black">
+        <circle cx="124.85" cy="369.94" r="25" fill="#E6EDF3" opacity=".97"/>
+        <use xlink:href="#person-mark" transform="translate(124.85 369.94)" fill="#30363D"/>
+      </g>
+      <g id="person-lower-left-gray">
+        <circle cx="304.6" cy="376.2" r="25" fill="#8B949E" opacity=".71"/>
+        <use xlink:href="#person-mark" transform="translate(304.6 376.2)"/>
+      </g>
+      <g id="person-bottom-left-gray">
+        <circle cx="240.55" cy="431.75" r="25" fill="#8B949E" opacity=".72"/>
+        <use xlink:href="#person-mark" transform="translate(240.55 431.75)"/>
+      </g>
+      <g id="person-bottom-blue">
+        <circle cx="363.55" cy="475.65" r="25" fill="#3178C6" opacity=".99" filter="url(#blue-glow)"/>
+        <use xlink:href="#person-mark" transform="translate(363.55 475.65)"/>
+      </g>
+      <g id="person-inner-black">
+        <circle cx="418.85" cy="360.6" r="25" fill="#E6EDF3" opacity=".97"/>
+        <use xlink:href="#person-mark" transform="translate(418.85 360.6)" fill="#30363D"/>
+      </g>
+      <g id="person-inner-bottom-gray">
+        <circle cx="497.85" cy="440.52" r="25" fill="#8B949E" opacity=".73"/>
+        <use xlink:href="#person-mark" transform="translate(497.85 440.52)"/>
+      </g>
+      <g id="person-inner-blue">
+        <circle cx="570.02" cy="327.05" r="25" fill="#3178C6" opacity=".99" filter="url(#blue-glow)"/>
+        <use xlink:href="#person-mark" transform="translate(570.02 327.05)"/>
+      </g>
+      <g id="person-outlet-lower-black">
+        <circle cx="619.57" cy="434.17" r="25" fill="#E6EDF3" opacity=".97"/>
+        <use xlink:href="#person-mark" transform="translate(619.57 434.17)" fill="#30363D"/>
+      </g>
+      <g id="person-outlet-gray">
+        <circle cx="711.81" cy="317.39" r="25" fill="#8B949E" opacity=".73"/>
+        <use xlink:href="#person-mark" transform="translate(711.81 317.39)"/>
+      </g>
+    </g>
+
+    <g id="output-entries">
+      <g id="entry-1" transform="translate(1479.4 133.7)">
+        <use xlink:href="#entry-panel"/>
+        <use xlink:href="#entry-swatch" x="19.6" y="13.9" fill="#3178C6" filter="url(#blue-glow)"/>
+        <use xlink:href="#entry-bars" x="74.5" y="21.18"/>
+      </g>
+      <g id="entry-2" transform="translate(1479.4 211.1)">
+        <use xlink:href="#entry-panel"/>
+        <use xlink:href="#entry-swatch" x="19.6" y="13.9" fill="#E6EDF3"/>
+        <use xlink:href="#entry-bars" x="74.5" y="20.98"/>
+      </g>
+      <g id="entry-3" transform="translate(1479.4 288.4)">
+        <use xlink:href="#entry-panel"/>
+        <use xlink:href="#entry-swatch" x="19.6" y="13.7" fill="#8B949E" opacity=".59"/>
+        <use xlink:href="#entry-bars" x="74.5" y="21"/>
+      </g>
+      <g id="entry-4" transform="translate(1479.4 364.45)">
+        <use xlink:href="#entry-panel"/>
+        <use xlink:href="#entry-swatch" x="19.6" y="13.72" fill="#3178C6" filter="url(#blue-glow)"/>
+        <use xlink:href="#entry-bars" x="74.5" y="21.08"/>
+      </g>
+      <g id="entry-5" transform="translate(1479.4 440.65)">
+        <rect width="485.5" height="59.85" rx="10.2" fill="#30363D" stroke="#8B949E" stroke-opacity=".36" stroke-width="1.8"/>
+        <use xlink:href="#entry-swatch" x="19.6" y="13.91" fill="#E6EDF3"/>
+        <use xlink:href="#entry-bars" x="74.5" y="21.45"/>
+      </g>
+    </g>
+  </g>
+</svg>

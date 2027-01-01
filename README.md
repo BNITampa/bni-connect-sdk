@@ -1,10 +1,8 @@
 <p align="center">
-  <a href="https://bytebot.io">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset=".github/assets/byte-bot-logo-dark.svg">
-      <img alt="Byte Bot" src=".github/assets/byte-bot-logo.svg" width="220">
-    </picture>
-  </a>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/sdk-emblem-dark.svg">
+    <img alt="BNI Connect SDK" src=".github/assets/sdk-emblem.svg" width="80">
+  </picture>
 </p>
 
 <h1 align="center">BNI Connect SDK</h1>
@@ -29,6 +27,13 @@
   <a href="https://github.com/ByteBotSoftware/bni-connect-sdk/issues">Issues</a>
 </p>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-banner-dark.svg">
+    <img alt="Member network flowing through a typed SDK into structured Chapter records" src=".github/assets/hero-banner-light.svg" width="820">
+  </picture>
+</p>
+
 ---
 
 BNI publishes no API. This SDK calls the same endpoints that BNI Connect's own web app uses and gives you typed results, so Chapter tools can read Chapter data without anyone copying it by hand.
@@ -43,6 +48,15 @@ BNI publishes no API. This SDK calls the same endpoints that BNI Connect's own w
 - **Read-only by default.** Nothing in BNI Connect changes unless you pass `allowWrites: true`.
 - **Loud when BNI Connect changes.** Responses are validated with [Zod](https://zod.dev), so a changed field raises a clear error instead of giving you wrong numbers.
 - **Small.** Two runtime dependencies, ESM, and the `fetch` that ships with Node.js.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/pipeline-dark.svg">
+    <img alt="BNI Connect web endpoints validated through Zod schemas into typed TypeScript records" src=".github/assets/pipeline-light.svg" width="760">
+  </picture>
+  <br>
+  <sub>BNI Connect web endpoints &rarr; Zod runtime validation &amp; read-only guardrails &rarr; typed TypeScript records</sub>
+</p>
 
 ## Installation
 
@@ -122,6 +136,15 @@ The SDK follows [semantic versioning](https://semver.org). While it is below 1.0
 Never post passwords, tokens or Member data in an issue or pull request.
 
 ## Built by Byte Bot
+
+<p>
+  <a href="https://bytebot.io">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/assets/byte-bot-logo-dark.svg">
+      <img alt="Byte Bot" src=".github/assets/byte-bot-logo.svg" width="160">
+    </picture>
+  </a>
+</p>
 
 [Byte Bot](https://bytebot.io) develops and maintains this SDK. We build new applications, connect existing tools and maintain business software. If you need something built on top of this SDK, write to [info@bytebot.io](mailto:info@bytebot.io).
 

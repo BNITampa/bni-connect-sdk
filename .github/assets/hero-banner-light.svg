@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1226" height="290" viewBox="26 55 1226 290">
+  <defs>
+    <g id="blue-avatar-disks">
+      <circle cx="105.05" cy="198.75" r="25.05"/>
+      <circle cx="247.13" cy="265.61" r="25.05"/>
+      <circle cx="361.86" cy="443.43" r="25.13"/>
+      <circle cx="478.08" cy="108.2" r="25.04"/>
+      <circle cx="568.24" cy="294.43" r="25.01"/>
+    </g>
+    <g id="gray-avatar-disks">
+      <circle cx="193.78" cy="127.96" r="24.72"/>
+      <circle cx="239.54" cy="399.94" r="24.82"/>
+      <circle cx="303.33" cy="344.22" r="24.69"/>
+      <circle cx="463.59" cy="212.88" r="24.62"/>
+      <circle cx="496.44" cy="408.72" r="24.76"/>
+      <circle cx="710.26" cy="285.07" r="24.62"/>
+    </g>
+    <g id="light-avatar-disks">
+      <circle cx="123.32" cy="336.28" r="24.14"/>
+      <circle cx="334.11" cy="151.6" r="24.52"/>
+      <circle cx="416.77" cy="327.04" r="24.34"/>
+      <circle cx="619.97" cy="401.81" r="24.63"/>
+      <circle cx="641.42" cy="168.58" r="24.69"/>
+    </g>
+    <g id="person-silhouette">
+      <circle cy="-6.06" r="4.77"/>
+      <path d="M-8.7 9.39Q-9.13 9.39-9.13 8.96V6.63C-9.13 2.65-5.97.53-1.26.53H1.26C5.97.53 9.13 2.65 9.13 6.63V8.96Q9.13 9.39 8.7 9.39Z"/>
+    </g>
+    <mask id="avatar-wire-knockout" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="72" y="75" width="845" height="398">
+      <path fill="white" d="M72 75H917V473H72Z"/>
+      <g fill="black">
+        <use href="#blue-avatar-disks"/>
+        <use href="#gray-avatar-disks"/>
+        <use href="#light-avatar-disks"/>
+      </g>
+    </mask>
+    <g id="record-bars">
+      <rect x="73.62" y="20.72" width="220.38" height="18.02" rx="9.01" fill="#D4D4D8"/>
+      <rect x="334.14" y="22.03" width="88.87" height="16.55" rx="8.275" fill="#71717A"/>
+    </g>
+  </defs>
+
+  <g id="network-to-records-diagram" transform="translate(0 27.5) scale(.625)">
+    <g id="network">
+      <g id="network-connections" mask="url(#avatar-wire-knockout)" fill="none" stroke="#71717A" stroke-width="2.08" stroke-linecap="round" stroke-opacity=".63">
+        <g id="peer-connections">
+          <path d="M105.05 198.75 193.78 127.96"/>
+          <path d="M105.05 198.75 247.13 265.61"/>
+          <path d="M105.05 198.75 123.32 336.28"/>
+          <path d="M193.78 127.96 247.13 265.61"/>
+          <path d="M193.78 127.96 334.11 151.6"/>
+          <path d="M247.13 265.61 123.32 336.28"/>
+          <path d="M246.48 265.61 238.92 399.94"/>
+          <path d="M247.13 265.61 303.33 344.22"/>
+          <path d="M247.13 265.61 334.11 151.6"/>
+          <path d="M247.13 266.58 463.59 212.88"/>
+          <path d="M123.32 336.28 239.54 399.94"/>
+          <path d="M123.32 336.72 303.33 344.22"/>
+          <path d="M239.54 399.94 303.33 344.22"/>
+          <path d="M239.54 399.94 361.86 443.43"/>
+          <path d="M303.33 344.22 361.86 443.43"/>
+          <path d="M303.33 344.22 416.77 326.27"/>
+          <path d="M334.11 151.6 416.77 327.04"/>
+          <path d="M334.11 151.6 463.59 212.88"/>
+          <path d="M334.11 151.6 478.08 105.89"/>
+          <path d="M361.86 443.43 416.77 327.04"/>
+          <path d="M361.86 442.95 496.44 407.84"/>
+          <path d="M416.77 327.04 463.59 212.88"/>
+          <path d="M416.77 327.04 496.44 408.72"/>
+          <path d="M416.77 327.04 568.24 294.43"/>
+          <path d="M463.59 212.88 641.42 168.58"/>
+          <path d="M478.08 108.2 568.24 294.43"/>
+          <path d="M478.08 104.22 641.42 167.29"/>
+          <path d="M496.44 408.72 568.24 294.43"/>
+          <path d="M496.44 408.72 619.97 400.91"/>
+          <path d="M568.24 294.43 619.97 401.81"/>
+          <path d="M568.24 294.43 641.42 168.58"/>
+          <path d="M568.24 294.78 710.26 284.19"/>
+          <path d="M619.97 401.81 710.26 285.07"/>
+          <path d="M641.42 168.58 710.26 285.07"/>
+        </g>
+        <g id="leads-to-divider">
+          <path d="M641.42 166.42H699.6C733.7 166.42 756.36 177.39 790.17 191.39L826.37 206.48C841.55 212.82 853.58 217.3 866.42 217.3H912.52"/>
+          <path d="M641.42 166.15 796.7 236.04C818.08 245.64 836.58 250.09 852.94 250.09H912.52"/>
+          <path d="M710.26 284.16H912.52"/>
+          <path d="M619.97 401.14C653.5 399.99 687.92 396.95 712.6 385.43L830.54 329.46C844.69 322.74 854.76 319.28 866.36 319.28H912.52"/>
+        </g>
+      </g>
+
+      <g id="blue-avatars">
+        <use href="#blue-avatar-disks" fill="#3178C6" fill-opacity=".98" stroke="#D4D4D8" stroke-width=".72" stroke-opacity=".23"/>
+        <g fill="#D4D4D8">
+          <use href="#person-silhouette" x="105.05" y="198.77"/>
+          <use href="#person-silhouette" x="247.09" y="265.61"/>
+          <use href="#person-silhouette" x="361.96" y="443.45"/>
+          <use href="#person-silhouette" x="478.03" y="108.21"/>
+          <use href="#person-silhouette" x="568.19" y="294.67"/>
+        </g>
+      </g>
+      <g id="gray-avatars">
+        <use href="#gray-avatar-disks" fill="#71717A" fill-opacity=".77" stroke="#D4D4D8" stroke-width=".77" stroke-opacity=".26"/>
+        <g fill="#D4D4D8">
+          <use href="#person-silhouette" x="193.62" y="128.02"/>
+          <use href="#person-silhouette" x="239.28" y="400.21"/>
+          <use href="#person-silhouette" x="303.29" y="344.33"/>
+          <use href="#person-silhouette" x="463.55" y="212.98"/>
+          <use href="#person-silhouette" x="496.43" y="408.76"/>
+          <use href="#person-silhouette" x="710.23" y="285.38"/>
+        </g>
+      </g>
+      <g id="light-avatars">
+        <use href="#light-avatar-disks" fill="#D4D4D8" fill-opacity=".94" stroke="#D4D4D8" stroke-width=".87" stroke-opacity=".94"/>
+        <g fill="#18181B" fill-opacity=".94">
+          <use href="#person-silhouette" x="123.29" y="336.39"/>
+          <use href="#person-silhouette" x="333.83" y="151.61"/>
+          <use href="#person-silhouette" x="416.86" y="327.04"/>
+          <use href="#person-silhouette" x="619.91" y="401.96"/>
+          <use href="#person-silhouette" x="641.67" y="168.94"/>
+        </g>
+      </g>
+    </g>
+
+    <g id="faceted-divider">
+      <path id="divider-gray-face" d="M990.98 93.3 1070.87 200.91V339.46L990.98 446.49 989.48 444.46V95.35Z" fill="#71717A" fill-opacity=".79"/>
+      <path id="divider-light-face" d="M990.98 93.3V446.49L912.25 340.03V200.85Z" fill="#D4D4D8" fill-opacity=".96"/>
+      <path id="divider-light-rim" d="M990.98 93.3 912.25 200.85V340.03L990.98 446.49" fill="none" stroke="#D4D4D8" stroke-width="1.01" stroke-opacity=".78" stroke-linejoin="round"/>
+      <path id="divider-gray-rim" d="M990.98 93.3 1070.87 200.91V339.46L990.98 446.49" fill="none" stroke="#D4D4D8" stroke-width=".82" stroke-opacity=".24" stroke-linejoin="round"/>
+    </g>
+
+    <g id="output-leads">
+      <g id="record-connectors" fill="none" stroke="#71717A" stroke-width="2.33" stroke-opacity=".66">
+        <path d="M1108.04 134.94H1478.48"/>
+        <path d="M1108.02 210.75H1478.48"/>
+        <path d="M1108.11 286.12H1478.48"/>
+        <path d="M1108.1 361.73H1478.48"/>
+        <path d="M1108.12 437.57H1478.48"/>
+      </g>
+      <g id="blue-output-terminals" fill="#3178C6" fill-opacity=".97">
+        <circle cx="1099.62" cy="134.99" r="8.86"/>
+        <circle cx="1099.68" cy="210.8" r="8.76"/>
+        <circle cx="1099.7" cy="286.19" r="8.87"/>
+        <circle cx="1099.63" cy="361.79" r="8.85"/>
+        <circle cx="1099.71" cy="437.57" r="8.92"/>
+      </g>
+    </g>
+
+    <g id="record-stack">
+      <g id="record-one" transform="translate(1477.25 103.7)">
+        <rect width="487.72" height="59.27" rx="11.62" fill="#FAFAFA" stroke="#D4D4D8" stroke-width="1.6"/>
+        <use href="#record-bars"/>
+        <rect x="17.82" y="13.32" width="33.17" height="32.75" rx="7.48" fill="#3178C6" stroke="#3178C6" stroke-width=".72" stroke-opacity=".48"/>
+      </g>
+      <g id="record-two" transform="translate(1477.18 180.41)">
+        <rect width="487.82" height="59.22" rx="11.67" fill="#FAFAFA" stroke="#D4D4D8" stroke-width="1.6"/>
+        <use href="#record-bars" y="-.1"/>
+        <rect x="18.03" y="13.34" width="33.05" height="32.56" rx="7.38" fill="#18181B" stroke="#18181B" stroke-width=".77" stroke-opacity=".8"/>
+      </g>
+      <g id="record-three" transform="translate(1477.19 257.19)">
+        <rect width="487.73" height="58.75" rx="11.57" fill="#FAFAFA" stroke="#D4D4D8" stroke-width="1.6"/>
+        <use href="#record-bars" y="-.23"/>
+        <rect x="17.91" y="13.08" width="33.12" height="32.43" rx="7.45" fill="#71717A" stroke="#D4D4D8" stroke-width=".76" stroke-opacity=".24"/>
+      </g>
+      <g id="record-four" transform="translate(1477.23 332.72)">
+        <rect width="487.69" height="59.15" rx="11.57" fill="#FAFAFA" stroke="#D4D4D8" stroke-width="1.6"/>
+        <use href="#record-bars" y=".15"/>
+        <rect x="17.86" y="13.06" width="33.1" height="32.86" rx="7.49" fill="#3178C6" stroke="#3178C6" stroke-width=".72" stroke-opacity=".48"/>
+      </g>
+      <g id="record-five" transform="translate(1477.19 409.57)">
+        <rect width="487.82" height="59.99" rx="11.78" fill="#FAFAFA" stroke="#D4D4D8" stroke-width="1.6"/>
+        <use href="#record-bars" y=".61"/>
+        <rect x="17.91" y="13.51" width="33.14" height="32.83" rx="7.47" fill="#18181B" stroke="#18181B" stroke-width=".77" stroke-opacity=".8"/>
+      </g>
+    </g>
+  </g>
+</svg>
