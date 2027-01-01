@@ -135,7 +135,7 @@ The SDK follows [semantic versioning](https://semver.org). While it is below 1.0
 
 Never post passwords, tokens or Member data in an issue or pull request.
 
-## Built by Byte Bot
+## Built by
 
 <p>
   <a href="https://bytebot.io">
