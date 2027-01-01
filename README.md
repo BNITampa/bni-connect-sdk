@@ -2,7 +2,7 @@
   <a href="https://bytebot.io">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset=".github/assets/byte-bot-logo-dark.svg">
-      <img alt="Byte Bot" src=".github/assets/byte-bot-logo.svg" width="260">
+      <img alt="Byte Bot" src=".github/assets/byte-bot-logo.svg" width="220">
     </picture>
   </a>
 </p>
