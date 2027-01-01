@@ -2,8 +2,25 @@
   "name": "@bytebot/bni-connect-sdk",
   "version": "0.1.0",
   "type": "module",
-  "description": "Typed TypeScript SDK for BNI Connect",
+  "description": "Unofficial TypeScript SDK for BNI Connect",
+  "keywords": [
+    "bni",
+    "bni-connect",
+    "typescript",
+    "sdk",
+    "api-client",
+    "zod"
+  ],
   "license": "MIT",
+  "author": "Byte Bot, LLC <info@bytebot.io> (https://bytebot.io)",
+  "homepage": "https://github.com/ByteBotSoftware/bni-connect-sdk#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ByteBotSoftware/bni-connect-sdk.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ByteBotSoftware/bni-connect-sdk/issues"
+  },
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
@@ -15,10 +32,11 @@
     "dist"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=20.18.1"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",

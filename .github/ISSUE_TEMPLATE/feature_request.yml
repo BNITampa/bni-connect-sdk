@@ -1,0 +1,21 @@
+name: Feature or endpoint request
+description: Something the SDK should be able to do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to do?
+      description: The goal matters more than the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Where is it in BNI Connect?
+      description: The menu path or page where you can do this today. Don't attach captures or screenshots with Member data.
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could it look in the SDK?
+      description: Optional. A method name or a short example helps.
