@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "type": "module",
   "description": "Typed TypeScript SDK for BNI Connect",
+  "license": "MIT",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {

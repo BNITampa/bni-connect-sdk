@@ -133,3 +133,7 @@ const keepalive = client.auth.startKeepalive({
 // Later, when shutting down:
 keepalive.stop();
 ```
+
+## License
+
+[MIT](LICENSE). The license covers this code only. It grants no rights to BNI Connect, its data, or the BNI name and logo.
